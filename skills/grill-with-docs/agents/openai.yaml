@@ -1,0 +1,7 @@
+interface:
+  display_name: "/grill-with-docs"
+  short_description: "Clarify one design decision at a time using project terms"
+  default_prompt: "Use $grill-with-docs to identify the first unresolved design choice and recommend an answer."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "/altertime"
+  short_description: "Recover a concise project brief from current evidence"
+  default_prompt: "Use $altertime to recover the current project brief and highlight unresolved decisions without changing the project."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "/frostbolt"
+  short_description: "Coordinate one worker at a time with two QA reviews"
+  default_prompt: "Use $frostbolt in this chat to plan a change, bring me design QA and wait for my approval before implementation."
+
+policy:
+  allow_implicit_invocation: false

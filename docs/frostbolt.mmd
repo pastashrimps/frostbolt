@@ -1,0 +1,27 @@
+flowchart TD
+    Start(["Frostbolt active?"])
+    Start -->|Off| Manual["Manual skills only"]
+    Start -->|Chat or project| Coord["/frostbolt · Coordinate"]
+    Coord -->|Stale or missing| Catch["/altertime · Recover facts"]
+    Coord -->|Current brief| Scope["Check the goal"]
+    Catch --> Scope
+    Scope -->|Unclear| Ask["/grill-with-docs · Ask one question"]
+    Ask -->|Your answer| Scope
+    Scope -->|Clear| Plan["Research · Recommend a plan"]
+    Plan --> A["Reviewer A · Challenge the plan"]
+    A --> Approve(["Your plan decision"])
+    Approve -->|Stop| Held["Pause before edits"]
+    Approve -->|Revise| Revise["Revisit scope"]
+    Revise --> Coord
+    Approve -->|Approve| Build["Builder · /tdd if testable"]
+    Build --> B["Reviewer B · /iceblock"]
+    B --> Result(["Your QA decision"])
+    Result -->|Diagnose| Dx["/diagnosing-bugs"]
+    Dx --> Findings["Findings only"]
+    Findings -->|Report back| Result
+    Result -->|One approved fix| Repair["Repair once"]
+    Repair --> Retest["Fresh retest"]
+    Result -->|Retest only| Retest
+    Retest --> B
+    Result -->|Change scope| Revise
+    Result -->|Accept or stop| Hold["Hold release"]

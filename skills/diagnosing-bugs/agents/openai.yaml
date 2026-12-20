@@ -1,0 +1,7 @@
+interface:
+  display_name: "/diagnosing-bugs"
+  short_description: "Isolate a failure and report its cause before fixing it"
+  default_prompt: "Use $diagnosing-bugs to investigate this symptom and report the cause and uncertainty without editing the product."
+
+policy:
+  allow_implicit_invocation: false

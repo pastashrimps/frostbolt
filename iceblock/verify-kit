@@ -1,0 +1,63 @@
+#!/usr/bin/env -S python3 -IB
+"""Iceblock QA. Report scoped evidence and replay counterexamples before assigning blame."""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT))
+os.umask(0o077)
+from engine.commands import add_arguments, dispatch
+PY = ROOT / ".venv/bin/python"
+
+
+def main():
+    if sys.argv[1:2] == ["python"]:
+        # Add the shared library to this child process only.
+        os.environ["PYTHONPATH"] = str(ROOT / "shared")
+        os.execv(PY, [str(PY), "-B", *sys.argv[2:]])
+    os.environ.update(GIT_OPTIONAL_LOCKS="0", PYTHONDONTWRITEBYTECODE="1")
+    for name in ("PYTHONOPTIMIZE", "ELAN_TOOLCHAIN"):
+        os.environ.pop(name, None)
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="command", required=True)
+    modes.add_parser("doctor", help="Check available interpreters and solvers")
+    modes.add_parser("python", help="Use isolated Python with the shared adapter, Z3 and Hypothesis")
+    scope = modes.add_parser("scope", help="Read one checkout's feature index or one named guide")
+    scope.add_argument("root", type=Path)
+    scope.add_argument("--feature")
+    adapter = modes.add_parser("adapter", help="Check the bounded adapter on independent controls")
+    adapter.add_argument("--json", action="store_true")
+    add_arguments(modes)
+    args = parser.parse_args()
+    if args.command == "scope":
+        sys.path.insert(0, str(ROOT))
+        from routing import select
+        try:
+            selected = select(args.root, args.feature)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
+            from engine.gate import reason
+            print(json.dumps(dict(route="native", outcome="INCONCLUSIVE",warning=reason(error))))
+            return 2
+        if args.feature and selected.get("route") == "feature":
+            print(selected["guide"])
+        else:
+            print(json.dumps(selected, indent=2))
+        return 0
+    if args.command == "adapter":
+        if not PY.is_file():
+            print("INCONCLUSIVE  The verification environment is unavailable.", file=sys.stderr)
+            return 2
+        os.execv(PY, [str(PY), "-IB", str(ROOT / "adapter_checks.py"), *sys.argv[2:]])
+    if args.command == "doctor":
+        from engine.doctor import doctor
+        return doctor()
+
+    return dispatch(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

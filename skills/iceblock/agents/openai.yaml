@@ -1,0 +1,7 @@
+interface:
+  display_name: "/iceblock"
+  short_description: "Assess QA evidence, replay failures and flag gaps"
+  default_prompt: "Use $iceblock to check this change against its intended behavior, replay any failure, and report what remains untested."
+
+policy:
+  allow_implicit_invocation: false

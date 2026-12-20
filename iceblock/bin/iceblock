@@ -1,0 +1,14 @@
+#!/usr/bin/env -S python3 -IB
+"""Isolated CLI for complete Iceblock reviews. The finite checker remains verify-kit."""
+import os
+from pathlib import Path
+import sys
+
+os.umask(0o077)
+os.environ["GIT_OPTIONAL_LOCKS"] = "0"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from workflow.cli import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

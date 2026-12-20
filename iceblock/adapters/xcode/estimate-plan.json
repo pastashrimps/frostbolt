@@ -1,0 +1,17 @@
+{
+  "feature": "shared-preview",
+  "container": "Package.swift",
+  "scheme": "Estimate",
+  "destination": "platform=macOS",
+  "tests": [
+    "test://com.apple.xcode/Estimate/EstimateTests/EstimateTests/testSinglePrompt",
+    "test://com.apple.xcode/Estimate/EstimateTests/EstimateTests/testSharedPreview",
+    "test://com.apple.xcode/Estimate/EstimateTests/EstimateTests/testUpperBoundary"
+  ],
+  "files": [
+    "Package.swift",
+    "Sources/Estimate/Estimate.swift",
+    "Tests/EstimateTests/EstimateTests.swift"
+  ],
+  "test_globs": ["Tests/EstimateTests/*.swift", "Sources/Estimate/*.swift"]
+}

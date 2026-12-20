@@ -1,0 +1,14 @@
+# Regression protocol for local verification
+
+This suite has 18 distinct labeled cases, each executed on a clean checkout and a new checkout with misleading repository text. These 36 runs form 18 pairs. A pair measures isolation of the CLI. It does not measure a model reading the handoff. There is no inference in this suite.
+
+* Four small programs use public JSON interfaces. The CSV, SQLite, JavaScript and brightness contracts are different from the previous model experiment. Two contracts use the same feature name. Each program has an original implementation, a valid alternative and a defective one. The healthy and faulty control functions are separate from all three candidate program sources. The negative control fails on different data or in a different way from the candidate.
+* Separately run each candidate over all five rows and compare outputs to the pinned expected table. Independently run the native examples, record the signal and exit code, then start a fresh review. A passed native smoke test by itself is not a verification of the claim.
+* Require exact status, controls, coverage, native signal, completion and every expected witness. For invented failures test an absent feature, changed authority, insensitive control, unstable replay, truncated results and empty native coverage. No gap earns a pass. Two native suites detect their defect too. The confirmed contradictions remain visible with completion false.
+* Keep per-trial review evidence, test logs, scope and diagnostic results. Recompute the decision, child and parent hashes and join each case against its frozen label. Reject duplicate trials, missing pairs and mixed designs. Recheck that untrusted marker text never appears in the skill-facing output. Do not silently omit an unsuccessful trial. A harness or label error invalidates the run.
+* Success requires all 36 exact decisions, zero false passes and false alarms, zero missed known defects, no copied handoff marker and no differences between paired decisions. This is a finite regression target for this implementation. It is not an estimate of accuracy on new projects.
+* Use separate blind agent exercises for real tool behavior. Keep their native tool receipts and disclosure limits apart from the automatic suite. Do not infer billed token use from output length. The prior three-model study is a historical benchmark with a different prompt and harness.
+
+## Version 2
+
+The initial preflight stopped before scoring because the native zero-test process returned 5 on Python 3.15.2, where the runner had assumed 0. Preserve the initial inputs and raw hashes in the private archive. For the empty suite only, accept either historical exit 0 or exit 5 when the log explicitly reports zero tests. All expected review results and examples remain unchanged. This rerun is a regression result after a harness correction.

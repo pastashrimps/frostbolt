@@ -1,0 +1,7 @@
+interface:
+  display_name: "/tdd"
+  short_description: "Build one approved behavior at a time, starting with a test"
+  default_prompt: "Use $tdd for the agreed behavior and show the failing test, the smallest change and the resulting checks."
+
+policy:
+  allow_implicit_invocation: false
