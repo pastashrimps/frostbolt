@@ -1,17 +1,18 @@
 """Build SOURCE.sha256 from explicitly staged Git objects, never untracked workspace files."""
 
 import argparse
-from hashlib import sha256
-from pathlib import Path, PurePosixPath
 import re
 import struct
 import subprocess
+from hashlib import sha256
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "SOURCE.sha256"
 TOP = {
     ".gitignore",
     ".gitattributes",
+    "AGENTS.md",
     "README.md",
     "CONTRIBUTING.md",
     "install.py",

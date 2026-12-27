@@ -13,3 +13,7 @@ Use only on a direct investigation request or an explicit Frostbolt diagnosis as
 4. Report what was reproduced, which explanation the evidence supports, contrary evidence, confidence, a proposed regression example, and one recommended next decision. If no cause is established, say so. Stop before fixes, new approvals or further runs.
 
 Local adaptation of Matt Pocock’s [diagnosis practice](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs) with a separate owner decision for repair.
+
+## Evidence continuity
+
+Report against the current task revision, candidate and specific authorized symptom. Reopen the relevant evidence and trusted procedure. Preserve original and restored identities when matching bytes have been replaced. Report any missing input, execution ambiguity or changed receipt to the coordinator immediately. A diagnosis cannot clear a persistent invalidation or convert a product failure into an infrastructure issue. Keep the note within 1,800 characters and link private evidence. Wait for an explicit decision before any further action.

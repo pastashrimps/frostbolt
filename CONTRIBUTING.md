@@ -9,7 +9,20 @@ Work from a trusted checkout on a feature branch. The source tree, a user's inst
 3. Implement the smallest change and repeat the check. Record any remaining gaps and assumptions.
 4. Have a fresh reviewer check the proposed diff. Keep any release decision separate.
 
-The coordinator and CLI live under `frostbolt/`. The six explicit skills are in `skills/`. Iceblock houses the execution engine, workflow, feature adapters and frozen benchmark. See [how the pieces fit](docs/WORKFLOW.md).
+## Find the change
+
+For a single request, follow [CLI parsing](frostbolt/lib/cli.py) → [one transaction](frostbolt/lib/coordinator.py) → [stored result](frostbolt/lib/records.py). Start with the row that matches the behavior.
+
+| Behavior | Where it lives | First check |
+| --- | --- | --- |
+| Activation and checkout identity | [checkout](frostbolt/lib/checkout.py) | [Workflow](frostbolt/tests/test_workflow.py) |
+| Roles, approvals and recovery | [state](frostbolt/lib/state.py), [history](frostbolt/lib/history.py) | [Supervision](frostbolt/tests/test_supervision.py) |
+| Fresh chats and host errors | [continuity](frostbolt/lib/continuity.py), [incidents](frostbolt/lib/incidents.py) | [Continuation](frostbolt/tests/test_continuity.py) |
+| Scope, file changes and test evidence | [contract](frostbolt/lib/contract.py), [inventory](frostbolt/lib/inventory.py), [observations](frostbolt/lib/observations.py), [quality](frostbolt/lib/quality.py) | [Boundaries](frostbolt/tests/test_boundaries.py) |
+| Independent QA | [receipt checks](frostbolt/lib/evidence.py), [Iceblock](iceblock/README.md) | [Integration](frostbolt/tests/test_iceblock.py) |
+| Installation and skill discovery | [installer](install.py), [six guides](skills/README.md) | [Distribution](tests/test_distribution.py) |
+
+For an example, run `python3 -IB frostbolt/tests/test_continuity.py` from the repository root. See the [workflow](docs/WORKFLOW.md) for the owner decisions each transition must preserve.
 
 ## Check a branch
 

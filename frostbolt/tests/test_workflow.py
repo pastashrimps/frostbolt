@@ -3,87 +3,62 @@
 import json
 import shutil
 import subprocess
-import tempfile
+import sys
 import unittest
 from pathlib import Path
 
-HOME = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from support import Trial
 
 
-def private_copy(dst):
-    for module in ("bin", "lib"):
-        shutil.copytree(HOME / module, dst / "frostbolt" / module)
-    for name in ("iceblock", "tdd", "altertime", "grill-with-docs", "diagnosing-bugs"):
-        loc = dst / "skills" / name
-        loc.mkdir(parents=True)
-        (loc / "SKILL.md").write_text("Test guide")
-    return dst / "frostbolt/bin/frostbolt"
-
-
-class Flow(unittest.TestCase):
+class Flow(Trial):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.base = Path(tmp.name).resolve()
-        self.cli = private_copy(self.base)
-        self.app = self.base / "app"
-        self.app.mkdir()
-        self.file = self.app / "feature.txt"
-        self.file.write_text("original")
-        self.number = 0
+        super().setUp()
+        self.app, self.file = self.root, self.source
+        self.auth = {}
 
     def run_cli(self, *args, root=None, success=True):
-        p = subprocess.run(
-            [self.cli, "--root", root or self.app, *args], capture_output=True, timeout=15
-        )
-        self.assertEqual(p.returncode, 0 if success else 2, p.stderr.decode())
-        x = json.loads(p.stdout if success else p.stderr)
-        if not success:
-            self.assertTrue(x["hold"])
-        return x
+        return self.call(*args, root=root, auth=self.auth, reject=not success)
 
     def begin(self, *args, via="chat", **kw):
-        s = self.run_cli("begin", "--via", via, "--goal", "Add a feature", *args, **kw)
+        s = self.run_cli(
+            "begin", "--via", via, "--goal", "Add a feature", "--scope", self.scope(), *args, **kw
+        )
         if "id" in s:
-            self.sid = s["id"]
+            self.sid, self.auth = s["id"], s["auth"]
         return s
 
-    def claim(self, role, skill=None):
-        result = self.run_cli("claim", self.sid)
-        work = result["assignment"]
+    def claim(self, role, skill=None, worker=None):
+        work = super().claim(role, worker)
         self.assertEqual((work["role"], work["skill"]), (role, skill))
-        self.ticket = result["ticket"]
         return work
 
-    def finish(self, *args, note="record", worker=None, **kw):
-        self.number += 1
-        self.state = self.run_cli(
-            "finish",
-            self.sid,
-            self.ticket,
-            "--note",
-            note,
-            "--worker",
-            worker or f"worker-{self.number}",
-            *args,
-            **kw,
-        )
+    def finish(self, *args, note="record", **kw):
+        self.state = super().finish(*args, note=note, **kw)
         return self.state
 
-    def choose(self, action, **kw):
-        self.state = self.run_cli(
-            "decide", self.sid, self.state["gate"], action, "--note", "owner choice", **kw
+    def choose(self, action):
+        flags = (
+            ("--revision", self.write("revision", {"goal": "Revised request", "replace": {}}))
+            if action == "revise"
+            else ()
         )
+        self.state = super().choose(action, *flags, note="owner choice")
         return self.state
+
+    def remember(self, **kw):
+        self.begin(**kw)
+        self.claim("catchup", "altertime")
+        self.finish("--fact", "feature.txt", note="source: feature.txt")
 
     def ready(self, *args):
         self.begin(*args)
         self.claim("catchup", "altertime")
-        self.finish(note="source: feature.txt")
+        self.finish("--fact", "feature.txt", note="source: feature.txt")
         self.claim("research")
-        self.finish(note="Test public output, preserve zero.")
+        self.finish("--proposal", self.proposal(), note="Test public output, preserve zero.")
         self.claim("design")
-        self.finish(note="Add a disconfirming example.")
+        self.finish("--counterexample", "Constant output", note="Add a disconfirming example.")
         self.assertEqual(self.state["phase"], "approval")
 
     def test_manual_default_and_chat_scope(self):
@@ -130,18 +105,25 @@ class Flow(unittest.TestCase):
 
     def test_owner_gates_and_minimal_handoffs(self):
         self.ready()
-        old = self.state["gate"]
+        old = dict(self.auth)
         self.run_cli("claim", self.sid, success=False)
         self.choose("approve")
-        self.run_cli("decide", self.sid, old, "approve", "--note", "again", success=False)
-        work = self.claim("build", "tdd")
+        self.call("decide", self.sid, "approve", "--note", "again", auth=old, reject=True)
+        work = self.claim("build", "tdd", worker="Builder")
         self.assertNotIn("brief", work["inputs"])
+        self.observe(stage="baseline")
         self.file.write_text("candidate")
-        self.finish("--changes", "feature.txt", note="My unsupported conclusion", worker="Builder")
+        self.observe()
+        self.finish(
+            "--report", self.report(["source/feature.txt"]), note="My unsupported conclusion"
+        )
         qa = self.claim("review", "iceblock")
         self.assertNotIn("unsupported", json.dumps(qa))
-        self.finish(worker="Builder", success=False)
-        final = self.finish(note="Claim is covered according to builder")
+        self.act("finish", "--worker", "Builder", "--note", "bad worker", reject=True)
+        self.observe()
+        final = self.finish(
+            "--report", self.review_report(), note="Claim is covered according to builder"
+        )
         self.assertEqual(final["result"]["outcome"], "UNTESTED")
         self.assertNotIn("repair", final["choices"])
         self.run_cli("claim", self.sid, success=False)
@@ -154,7 +136,7 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.state["phase"], "closed")
 
     def test_clarify_only_if_needed(self):
-        self.run_cli("brief", "--note", "Act only on feature.txt.")
+        self.remember()
         self.begin("--unclear")
         self.assertIn("question", self.claim("research", "grill-with-docs")["duty"])
         self.finish("--result", "ask", note="Which behavior?")
@@ -162,7 +144,7 @@ class Flow(unittest.TestCase):
         self.choose("answer")
         q = self.claim("research", "grill-with-docs")
         self.assertIn("owner choice", q["inputs"]["answer"])
-        self.finish()
+        self.finish("--proposal", self.proposal())
         self.claim("design")
         self.finish("--result", "revise")
         self.assertNotIn("approve", self.state["choices"])
@@ -171,7 +153,7 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.state["round"], 2)
 
     def test_recover_only_stale_brief(self):
-        self.run_cli("brief", "--note", "current")
+        self.remember()
         self.assertEqual(self.begin()["phase"], "research")
         self.file.write_text("changed")
         self.assertEqual(self.begin()["phase"], "catchup")
@@ -180,7 +162,7 @@ class Flow(unittest.TestCase):
     def test_one_slot_and_cancellation(self):
         self.begin()
         self.claim("catchup", "altertime")
-        sid = self.sid
+        sid, old = self.sid, self.auth
         self.run_cli("claim", sid, success=False)
         self.assertEqual(self.run_cli("recover")["id"], sid)
         other = self.base / "other"
@@ -188,8 +170,19 @@ class Flow(unittest.TestCase):
         self.assertFalse(self.run_cli("recover", root=other)["open_worker"])
         self.begin()
         self.run_cli("claim", self.sid, success=False)
-        self.run_cli("cancel", sid, "--note", "interrupted", success=False)
-        self.run_cli("cancel", sid, "--stopped-ticket", self.ticket, "--note", "confirmed stopped")
+        self.call("cancel", sid, "--note", "interrupted", auth=old, reject=True)
+        self.call(
+            "reconcile",
+            sid,
+            "--assignment",
+            self.job,
+            "--state",
+            "stopped",
+            "--note",
+            "confirmed stopped",
+            auth=old,
+        )
+        self.call("cancel", sid, "--note", "cancel", auth=old)
         self.claim("catchup", "altertime")
 
     def test_drift_at_approval(self):
@@ -205,12 +198,21 @@ class Flow(unittest.TestCase):
         self.claim("catchup", "altertime")
         (self.app / "AGENTS.md").unlink()
         self.run_cli("status", self.sid, success=False)
-        self.run_cli("cancel", self.sid, "--note", "worker stopped", "--stopped-ticket", self.ticket)
+        self.act(
+            "reconcile",
+            "--assignment",
+            self.job,
+            "--state",
+            "stopped",
+            "--note",
+            "confirmed stopped",
+        )
+        self.run_cli("cancel", self.sid, "--note", "worker stopped")
         self.assertFalse(self.run_cli("recover")["open_worker"])
 
     def test_drift_during_independent_review(self):
-        self.run_cli("brief", "--note", "current")
-        self.begin("--kind", "qa")
+        self.remember()
+        self.begin("--kind", "qa", "--proposal", self.proposal())
         self.claim("review", "iceblock")
         (self.app / "leak").touch()
         r = self.finish()
@@ -221,7 +223,7 @@ class Flow(unittest.TestCase):
         subprocess.run(["git", "-C", self.app, "add", "feature.txt"], check=True)
         sub = self.app / "src"
         sub.mkdir()
-        self.run_cli("brief", "--note", "current", root=sub)
+        self.remember(root=sub)
         self.assertTrue(self.run_cli("brief")["current"])
         self.file.write_text("edited")
         self.assertFalse(self.run_cli("brief")["current"])
@@ -235,11 +237,19 @@ class Flow(unittest.TestCase):
         self.assertNotIn("approve", self.state["choices"])
         self.choose("accept-plan")
         self.assertEqual(self.state["phase"], "closed")
-        self.begin("--no-tdd")
+        self.begin("--no-tdd", success=False)
+        self.begin()
         self.claim("research")
-        self.finish()
+        proposal = self.proposal()
+        spec = json.loads(proposal.read_text())
+        spec["claims"][0]["alternative"] = {
+            "kind": "untestable",
+            "reason": "Manual visual comparison",
+            "method": "Independent comparison with the original drawing",
+        }
+        self.finish("--proposal", self.write("proposal.json", spec))
         self.claim("design")
-        self.finish()
+        self.finish("--counterexample", "Missing label")
         self.choose("approve")
         self.claim("build")
 
@@ -250,11 +260,17 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.run_cli("status", self.sid)["phase"], "catchup")
 
     def test_forged_or_old_receipts(self):
-        self.run_cli("brief", "--note", "current")
-        self.begin("--kind", "qa", "--feature", "demo")
+        self.remember()
+        self.begin("--kind", "qa", "--proposal", self.proposal(feature="demo"))
         self.claim("review", "iceblock")
-        self.finish("--seal", "false", "--run", "fake", success=False)
-        s = self.finish("--seal", "f" * 64, "--run", "20010101T000000.000000Z-" + "0" * 16)
+        self.observe()
+        self.finish(
+            "--report",
+            self.review_report(receipts={"public": {"run": "fake", "seal": "false"}}),
+            reject=True,
+        )
+        old = {"seal": "f" * 64, "run": "20010101T000000.000000Z-" + "0" * 16}
+        s = self.finish("--report", self.review_report(receipts={"public": old}))
         self.assertEqual(s["result"]["outcome"], "INCONCLUSIVE")
         self.assertFalse(s["result"]["complete"])
 

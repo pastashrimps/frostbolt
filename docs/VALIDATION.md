@@ -2,12 +2,12 @@
 
 On a trusted machine run `python3 -IB install.py --check` from the source folder. Compare the manifest with an independently trusted copy if available. It covers the listed files only. Manually inspect additional files and any change before distribution.
 
-## Verify the 0.5.0 download
+## Verify the 0.6.0 download
 
-Before extracting the ZIP, open the [release page](https://github.com/pastashrimps/frostbolt/releases/tag/v0.5.0) and find the checksum for `frostbolt-0.5.0.zip`. From the folder containing that file, run the following command.
+Before extracting the ZIP, open the [release page](https://github.com/pastashrimps/frostbolt/releases/tag/v0.6.0) and find the checksum for `frostbolt-0.6.0.zip`. From the folder containing that file, run the following command.
 
 ```sh
-shasum -a 256 frostbolt-0.5.0.zip
+shasum -a 256 frostbolt-0.6.0.zip
 ```
 
 Compare all 64 hexadecimal characters with the value shown on the release page. Stop on a mismatch. An archive checksum checks the downloaded bytes. The source manifest checks the files inside the archive. Neither authenticates the publisher on its own.
@@ -15,6 +15,12 @@ Compare all 64 hexadecimal characters with the value shown on the release page. 
 ## Check this revision
 
 From the repository root, run `python3 -IB scripts/check.py`. It installs into a temporary home and exercises both demo paths, activation and evidence handling. This is an offline test. Use the [getting started guide](GETTING_STARTED.md) to also confirm package downloads and skill discovery on the target Mac.
+
+## What the 0.6 checks establish
+
+The offline suite exercises stale prompts, interrupted workers, recovery, changed files, independent review and read-only 0.5 history. It includes ten synthetic defect and control pairs plus a valid alternative. The host simulation checks how repeated failures are reported while waiting for a worker.
+
+A smaller status message measures fewer bytes. To compare token use, run the same task with equivalent evidence and decisions, and report actual counters separately from estimates. Missing measurements stay unknown. The offline suite cannot establish token savings, live agent behavior or host reliability.
 
 ## Repeat the checks
 
@@ -24,6 +30,10 @@ Run against a disposable or fresh installation described in [setup](../iceblock/
 export PATH="$HOME/.local/bin:$PATH"
 cd "$HOME/.codex"
 python3 -IB frostbolt/tests/test_workflow.py
+python3 -IB frostbolt/tests/test_supervision.py
+python3 -IB frostbolt/tests/test_boundaries.py
+python3 -IB frostbolt/tests/test_continuity.py
+python3 -IB frostbolt/tests/test_controls.py
 python3 -IB frostbolt/tests/test_iceblock.py
 cd iceblock
 python3 -B -m unittest discover -s checks

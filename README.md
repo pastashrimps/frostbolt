@@ -1,6 +1,6 @@
 ![Frostbolt](docs/images/frostbolt.png)
 
-**[Frostbolt 0.5.0](https://github.com/pastashrimps/frostbolt/releases/tag/v0.5.0)** · [Download ZIP](https://github.com/pastashrimps/frostbolt/releases/download/v0.5.0/frostbolt-0.5.0.zip) · [Getting started](docs/GETTING_STARTED.md) · [Follow a handoff](https://frostbolt-supervised.ripplingberry64.chatgpt.site/#home/handoffs) · [Documentation](docs/)
+**[Frostbolt 0.6.0](https://github.com/pastashrimps/frostbolt/releases/tag/v0.6.0)** · [Download ZIP](https://github.com/pastashrimps/frostbolt/releases/download/v0.6.0/frostbolt-0.6.0.zip) · [Getting started](docs/GETTING_STARTED.md) · [Follow a handoff](https://frostbolt-supervised.ripplingberry64.chatgpt.site/#home/handoffs) · [Documentation](docs/)
 
 **Frostbolt gives you a second opinion before the first edit and a fresh review after the last one.** Describe one change in Codex. You approve the plan, a builder implements it, and an independent reviewer shows what passed, what failed and what’s still unknown. You decide what ships.
 
@@ -8,41 +8,29 @@
 
 | What can go wrong | How Frostbolt handles it |
 | --- | --- |
-| Old guesses creep back into a long chat. | **Fresh context.** The coordinator stays in your chat and keeps your decisions. Each new worker gets one assignment, a short brief and the relevant files. |
+| Old guesses creep back into a long chat. | **Fresh context.** Each worker gets one assignment, a short brief and the relevant files. You can move coordination to a fresh chat between phases. |
 | Agents burn tokens on the same task in parallel. | **One active worker.** Each assignment closes before the next starts. Workers load only the guide they need. You can ask for just a plan or just QA. |
 | Tests pass for the wrong reason. | **Independent reviews.** Reviewer A looks for a broken solution that would pass the proposed tests. Reviewer B checks the result without seeing the builder’s verdict. |
 | A passing result belongs to yesterday’s code. | **Evidence tied to the change.** Frostbolt checks the checkout and revision. Iceblock flags missing or stale evidence before you decide. |
+
+**Need a fresh chat?** Ask “Prepare a continuation for a fresh chat.” When the worker has stopped and the evidence still matches, copy the [continuation prompt](frostbolt/README.md#continue-in-another-chat) into a new chat in the same checkout. Your pending decision stays open. Nothing runs in the background.
 
 ## Give this prompt to your agent
 
 Copy this into a new Codex chat. If you already have the release, open the extracted folder first. Your agent should show you the install locations and wait for approval.
 
 ```text
-Set up Frostbolt 0.5.0 on
-this Mac. Use my trusted
-source folder or get the
-v0.5.0 release of
-pastashrimps/frostbolt
-from GitHub. Check the ZIP
-against the release checksum
-before extracting it.
+Set up Frostbolt 0.6.0 on this Mac. Use my trusted source folder
+or get v0.6.0 from pastashrimps/frostbolt on GitHub. Check the ZIP
+against the release checksum before extracting it.
 
-Read docs/GETTING_STARTED.md.
-Inspect the installer. Check
-Git, Python and the manifest.
-Preview the install. Stop on
-conflicts, missing tools or
-mismatched files. Wait for
-my approval.
+Read docs/GETTING_STARTED.md. Inspect the installer, Git, Python
+and the source manifest. Preview the install. Stop on conflicts
+or mismatches. Show me the plan and wait for approval.
 
-Then install the stack and its
-pinned packages. Check all
-six skill links. Verify both
-Frostbolt and Iceblock.
-Run both disposable CSV demos.
-Explain the expected failure
-and retest. Leave my projects
-and their defaults untouched.
+After approval, install the stack and pinned packages. Verify
+the version, six skill links and both disposable CSV demos.
+Explain the failure and retest. Leave my projects untouched.
 ```
 
 **You’ll need** a Mac, Git, Python 3.11 or newer, and Codex with local skills and separate agents. [Setup guide](docs/GETTING_STARTED.md) · [Optional tools](docs/TOOLS.md)
@@ -131,6 +119,6 @@ Frostbolt chooses the relevant skill during an active session. Otherwise you cal
 
 A [paired test](docs/VALIDATION.md) ran four sample programs with clean and misleading context. All 36 decisions matched the expected outcomes, including 16 that correctly left gaps open. The test exercised the verification rules without live agents. It did not measure billed tokens.
 
-[Documentation](docs/README.md) · [Evidence rules](iceblock/WORKFLOW.md) · [Xcode example](docs/XCODE.md) · [Test suite](scripts/check.py) · [Contributing](CONTRIBUTING.md)
+[Documentation](docs/README.md) · [Evidence rules](iceblock/WORKFLOW.md) · [Xcode example](docs/XCODE.md) · [Test suite](scripts/check.py) · [Code map and contributing](CONTRIBUTING.md#find-the-change)
 
 Original work remains unlicensed. [Third-party notices](THIRD_PARTY_NOTICES.md) cover the adapted material.

@@ -2,11 +2,11 @@
 
 import argparse
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import venv
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--demo", action="store_true", help="Run only the disposable CSV exercise.")
-    parser.add_argument("--repair", action="store_true", help="Include the sample repair and retest.")
+    parser.add_argument(
+        "--repair", action="store_true", help="Include the sample repair and retest."
+    )
     options = parser.parse_args()
     if options.repair and not options.demo:
         parser.error("--repair requires --demo")
@@ -53,6 +55,10 @@ def main():
                 command.append("--repair")
             return subprocess.run(command, cwd=home, env=env, check=False, timeout=180).returncode
         run("-IB", "frostbolt/tests/test_workflow.py", cwd=base)
+        run("-IB", "frostbolt/tests/test_supervision.py", cwd=base)
+        run("-IB", "frostbolt/tests/test_boundaries.py", cwd=base)
+        run("-IB", "frostbolt/tests/test_continuity.py", cwd=base)
+        run("-IB", "frostbolt/tests/test_controls.py", cwd=base)
         run("-IB", "frostbolt/tests/test_iceblock.py", cwd=base)
         run("-B", "-m", "unittest", "discover", "-s", "checks", cwd=ice)
         run("-IB", "examples/dispatch/test_dispatch.py", cwd=ice)

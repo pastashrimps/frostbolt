@@ -13,3 +13,9 @@ Start only on a direct request or an explicit Frostbolt planning assignment. Wor
 4. Once clear, recommend a scoped plan. Include the observable behavior, independent requirement, how a wrong implementation would fail, public tests, exclusions, trade-off, evidence sources and outstanding risks. Leave documentation edits, approval, implementation and independent review to their authorized stages.
 
 Locally adapted from Matt Pocock’s [grill-with-docs](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs). This edition combines the questions and terminology work in one read-only guide.
+
+## Revision discipline
+
+Work from the current objective and factual references only. Check the relevant decisions already made before asking. State which approved constraint a proposed change would replace. Preserve other restrictions, especially offline operation, protected data and output locations. If destinations conflict or a permission is ambiguous, stop the affected action and present one decision. A past answer never authorizes a build.
+
+For a supervised proposal, distinguish positive examples, negative controls, the independent expectation and existing verification procedures for each claim. Include the smallest applicable standards checks, pre-existing local edits, planned changes, evidence locations, exclusions and a reviewed alternative for any TDD exception. Record what would distinguish a correct implementation from a plausible shortcut.

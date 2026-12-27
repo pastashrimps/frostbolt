@@ -14,11 +14,11 @@ A source distribution should omit machine-specific records, archives, approvals,
 
 ### `~/.codex/skills/frostbolt/`
 
-**Source**  The supervisor. Also contains references/dispatch.md with the coordinator commands. Its agents/ folder contains the skill picker metadata.
+**Source**  The supervisor. Its references cover [commands](../skills/frostbolt/references/dispatch.md), [record formats](../skills/frostbolt/references/records.md) and [moving to a new chat](../skills/frostbolt/references/continuation.md). Its agents/ folder contains the skill picker metadata.
 
 ### `~/.codex/skills/altertime/`
 
-**Source**  Catch-up instructions. The confirmed brief is saved by the coordinator in its local database. No separate notes directory is required here.
+**Source**  Catch-up instructions. The coordinator stores verified source references separately from task notes. No separate notes directory is required here.
 
 ### `~/.codex/skills/grill-with-docs/`
 
@@ -46,7 +46,7 @@ A source distribution should omit machine-specific records, archives, approvals,
 
 ### `~/.codex/frostbolt/`
 
-**Private state**  The first state-changing operation creates projects.sqlite3. It holds project registrations, briefs, tasks, events, decisions, worker IDs and receipt references. SQLite may create temporary journal or sidecar files here. Reading project status on a fresh install need not create the database.
+**Private state**  The first 0.6 write creates supervised-v6.sqlite3. It holds project registrations, reference paths, immutable revisions, worker identities, observations, incidents, decisions and evidence references. A neighboring 0.5 projects.sqlite3 is historical and read-only. SQLite may create temporary journal or sidecar files here. Reading project status on a fresh install need not create the database.
 
 ### `~/.codex/frostbolt/bin/`
 
@@ -78,7 +78,7 @@ A source distribution should omit machine-specific records, archives, approvals,
 
 ### `<checkout>/<runner outputs>/`
 
-**Tool dependent**  Native tools can write .build/, build/, .pytest_cache/, .hypothesis/, __pycache__/, snapshots or similar state. Direct output to disposable locations where possible. Inspect drift and preserve unrelated edits. No .iceblock/ project folder is required.
+**Tool dependent**  Native tools can write .build/, build/, .pytest_cache/, .hypothesis/, __pycache__/, snapshots or similar state. During supervised work direct such output to declared scratch outside the covered inventory. Inspect drift and preserve unrelated edits. No .iceblock/ project folder is required.
 
 ## Verification software
 

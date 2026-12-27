@@ -14,7 +14,10 @@ flowchart TD
     Approve -->|Revise| Revise["Revisit scope"]
     Revise --> Coord
     Approve -->|Approve| Build["Builder · /tdd if testable"]
-    Build --> B["Reviewer B · /iceblock"]
+    Approve -->|Implement yourself| Owner["Owner · Same evidence"]
+    Owner --> Checks["Reconcile scope and evidence"]
+    Build --> Checks
+    Checks --> B["Reviewer B · /iceblock"]
     B --> Result(["Your QA decision"])
     Result -->|Diagnose| Dx["/diagnosing-bugs"]
     Dx --> Findings["Findings only"]

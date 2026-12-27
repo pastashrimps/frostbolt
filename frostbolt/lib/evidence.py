@@ -4,16 +4,18 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from checkout import require, sha
+from contract import digest
+from inventory import tree
 
 ICE = Path(__file__).resolve().parents[2] / "iceblock/bin/iceblock"
 
 
 def gap(reason, label="INCONCLUSIVE"):
-    return dict(outcome=label, complete=False, reason=reason)
+    return {"outcome": label, "complete": False, "reason": reason}
 
 
 def audit(root, feature, start, run, seal):
@@ -29,7 +31,7 @@ def audit(root, feature, start, run, seal):
         and re.fullmatch(r"[a-f0-9]{64}", seal),
         "Expected a complete Iceblock run ID and seal.",
     )
-    timestamp = datetime.strptime(run.split("-")[0], "%Y%m%dT%H%M%S.%fZ").replace(tzinfo=timezone.utc)
+    timestamp = datetime.strptime(run.split("-")[0], "%Y%m%dT%H%M%S.%fZ").replace(tzinfo=UTC)
     if timestamp < datetime.fromisoformat(start):
         return gap("The receipt predates this independent review.")
     if not ICE.is_file():
@@ -86,6 +88,27 @@ def audit(root, feature, start, run, seal):
             "truncated",
             "witness_id",
         )
-        return {k: info[k] for k in keep if k in info}
+        retained = {k: info[k] for k in keep if k in info}
+        folder = ICE.resolve().parents[1] / "evidence" / info["project"] / feature / run
+        inventory = tree(folder)
+        archive = json.loads((folder / "report.json").read_bytes())
+        refs = {str(folder): digest(inventory)}
+        if "check" in archive:
+            child = archive["check"]["receipt"]
+            require(
+                re.fullmatch(
+                    "runs/"
+                    + info["project"]
+                    + "/"
+                    + feature
+                    + r"/[0-9]{8}T[0-9]{6}\.[0-9]{6}Z-[a-f0-9]{10}",
+                    child,
+                ),
+                "Wrong checker location.",
+            )
+            path = ICE.resolve().parents[1] / child
+            refs[str(path)] = digest(tree(path))
+        retained["evidence"] = refs
+        return retained
     except (ValueError, OSError, subprocess.SubprocessError, TypeError):
         return gap("Could not independently read Iceblock evidence.")

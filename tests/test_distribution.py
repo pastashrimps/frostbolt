@@ -1,16 +1,16 @@
 """Black-box checks for ZIP installs, round-trip activation and disposable QA."""
 
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 import venv
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE))
@@ -43,6 +43,7 @@ class Distribution(unittest.TestCase):
             env=self.env,
             text=True,
             capture_output=True,
+            check=False,
             stdin=subprocess.DEVNULL,
             timeout=90,
         )
@@ -66,6 +67,15 @@ class Distribution(unittest.TestCase):
         self.assertIn("Preview only", self.installer())
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_installed_version_matches_release_without_creating_state(self):
+        self.installer("--apply")
+        version = self.invoke("frostbolt", "--version").strip()
+        self.assertRegex(version, r"^Frostbolt \d+\.\d+\.\d+$")
+        tag = "v" + version.split()[1]
+        self.assertIn(f"[{version}]", (SOURCE / "README.md").read_text())
+        self.assertIn(f"releases/tag/{tag})", (SOURCE / "docs/GETTING_STARTED.md").read_text())
+        self.assertFalse(list((self.kit / "frostbolt").glob("*.sqlite*")))
+
     def test_zip_install_links_and_reinstall(self):
         source = self.sample_source()
         self.installer("--apply", src=source)
@@ -73,12 +83,15 @@ class Distribution(unittest.TestCase):
             link = self.discovery / guide
             self.assertTrue(link.is_symlink())
             self.assertEqual(link.resolve(), self.kit / "skills" / guide)
-            self.assertIn("allow_implicit_invocation: false", (link / "agents/openai.yaml").read_text())
+            self.assertIn(
+                "allow_implicit_invocation: false", (link / "agents/openai.yaml").read_text()
+            )
         for command in install.COMMANDS:
             self.assertIn("usage:", self.invoke(command, "--help"))
         for item in ("approvals", "profiles", "procedures", "evidence", "runs"):
             self.assertFalse((self.kit / "iceblock" / item).exists())
         self.assertFalse((self.kit / "frostbolt/projects.sqlite3").exists())
+        self.assertFalse((self.kit / "frostbolt/supervised-v6.sqlite3").exists())
         self.assertFalse((self.kit / "docs/images").exists())
         conflicts = self.installer("--apply", src=source, status=1)
         expected = {self.kit / p for p in install.PARTS}
@@ -174,7 +187,9 @@ class Distribution(unittest.TestCase):
     def test_demo_fails_closed_before_python_setup(self):
         self.installer("--apply")
         self.assertIn("Python environment", self.invoke("frostbolt", "demo", status=2))
-        self.assertIn("Omit --root", self.invoke("frostbolt", "--root", self.home, "demo", status=2))
+        self.assertIn(
+            "Omit --root", self.invoke("frostbolt", "--root", self.home, "demo", status=2)
+        )
 
     def test_source_demo_preserves_current_home(self):
         marker = self.kit / "frostbolt/projects.sqlite3"
@@ -202,6 +217,17 @@ class Distribution(unittest.TestCase):
         self.assertLess(repaired.index("VIOLATION"), repaired.index("TESTED"))
         self.assertEqual(repaired.count("One sample repair"), 1)
         self.assertEqual(set(self.root.rglob("*")), original)
+
+    def test_incomplete_supervisor_surface_rejected(self):
+        src = self.sample_source()
+        manifest = src / "SOURCE.sha256"
+        victim = "frostbolt/lib/observations.py"
+        manifest.write_text(
+            "".join(row for row in manifest.read_text().splitlines(True) if victim not in row)
+        )
+        (src / victim).unlink()
+        self.assertIn("Incomplete", self.installer("--check", src=src, status=1))
+        self.assertFalse(self.kit.exists())
 
 
 if __name__ == "__main__":

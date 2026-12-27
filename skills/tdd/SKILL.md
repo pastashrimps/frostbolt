@@ -14,3 +14,13 @@ Use only for a direct request or an explicit Frostbolt build or repair assignmen
 5. Return starting revision, changed paths, failing and passing observations, exact checks, skips, limitations and evidence links. Separate the file list and evidence locations from your assessment. Leave the independent verdict and release decision open.
 
 Local adaptation of Matt Pocock’s [test-driven development practice](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd).
+
+## Supervised 0.6 work
+
+Use only the current revision, named package and exact paths. Respect protected roots and isolate logs and profiles in the declared scratch area. Ask the coordinator to record each checkpoint against the public assignment ID. Keep writer credentials, tickets and gates with the coordinator.
+
+For each behavior preserve the expectation, both controls, approved procedure, actual invocation, resolved executable or loaded artifact, dependencies, inputs, working directory, observed result and limits. Use an isolated pinned copy and demonstrate equivalence. An unidentifiable runtime stays open. An import error does not count as a behavioral failure. Only a documented alternative already challenged by reviewer A and approved by the owner can cover an untestable or already-passing baseline.
+
+After one behavior passes, start the next approved baseline there. Revalidate earlier passing checks on the final changed candidate. Preserve all observations. A reviewed repair witness supplies the failing example even when a smoke test already passes. Keep that control and require a fresh independent retest.
+
+Return an exact change inventory, reason per path and evidence links. Keep failures, optional skips with reasons and pre-existing warnings visible. Escalate changed procedures, assertions, inputs, exceptions and broader fixes to design review. Do not retry a failed check, fix unrelated code or grant approval. One explicitly scoped repair ends after one correction for a fresh reviewer.

@@ -1,12 +1,12 @@
 """Check a Frostbolt source snapshot and preview or create a fresh user installation."""
 
 import argparse
-from contextlib import ExitStack
-from hashlib import sha256
 import os
-from pathlib import Path
 import re
 import sys
+from contextlib import ExitStack
+from hashlib import sha256
+from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent
 GUIDES = ("frostbolt", "altertime", "grill-with-docs", "tdd", "iceblock", "diagnosing-bugs")
@@ -23,10 +23,24 @@ REQUIRED = {
     "THIRD_PARTY_NOTICES.md",
     "docs/MATT-POCOCK-LICENSE.txt",
     "skills/frostbolt/references/dispatch.md",
+    "skills/frostbolt/references/records.md",
+    "skills/frostbolt/references/continuation.md",
     "frostbolt/lib/coordinator.py",
+    "frostbolt/lib/cli.py",
+    "frostbolt/lib/contract.py",
+    "frostbolt/lib/continuity.py",
+    "frostbolt/lib/history.py",
+    "frostbolt/lib/incidents.py",
+    "frostbolt/lib/inventory.py",
+    "frostbolt/lib/observations.py",
+    "frostbolt/lib/quality.py",
+    "frostbolt/lib/state.py",
+    "frostbolt/lib/records.py",
     "frostbolt/lib/checkout.py",
     "frostbolt/lib/evidence.py",
     "frostbolt/lib/demo.py",
+    "frostbolt/tests/test_boundaries.py",
+    "frostbolt/tests/test_continuity.py",
     "iceblock/requirements.txt",
     "iceblock/SETUP.md",
     "iceblock/workflow/cli.py",
@@ -92,7 +106,9 @@ def ensure_directory(path, rollback):
     if not path.exists():
         path.mkdir(mode=0o700)
         rollback.callback(path.rmdir)
-    ensure(path.is_dir() and not path.is_symlink(), "Expected an ordinary directory at " + str(path))
+    ensure(
+        path.is_dir() and not path.is_symlink(), "Expected an ordinary directory at " + str(path)
+    )
 
 
 def install(files, apply):

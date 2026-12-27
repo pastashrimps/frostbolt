@@ -19,7 +19,10 @@ flowchart TD
     Approve -->|Revise| Revise["Revisit scope"]
     Revise --> Coord
     Approve -->|Approve| Build["Builder · /tdd if testable"]
-    Build --> B["Reviewer B · /iceblock"]
+    Approve -->|Implement yourself| Owner["Owner · Same evidence"]
+    Owner --> Checks["Reconcile scope and evidence"]
+    Build --> Checks
+    Checks --> B["Reviewer B · /iceblock"]
     B --> Result(["Your QA decision"])
     Result -->|Diagnose| Dx["/diagnosing-bugs"]
     Dx --> Findings["Findings only"]
@@ -44,5 +47,7 @@ flowchart TD
 | Changed requirement | “The expected behavior changed. Revise our plan.” | Earlier permission is discarded. Research and design QA run again before another build. |
 
 A plan-only acceptance ends with no edit. A blocker must be addressed or the work stopped. Accepting an implementation records the decision for that scope. Release, upload and distribution require a separate decision.
+
+The [coordinator guide](../skills/frostbolt/references/dispatch.md) describes standby, recovery and the private writer credential. The [record formats](../skills/frostbolt/references/records.md) explain how each public check is bound to an actual target. A known coverage gap and a changed evidence source require different decisions. Only fresh authorized QA after reconciliation can clear an invalidation. Changed design inputs require independent design review first.
 
 [Raw Mermaid source](frostbolt.mmd) · [Terms for each stage](TERMINOLOGY.md) · [Evidence levels and procedures](../iceblock/WORKFLOW.md)

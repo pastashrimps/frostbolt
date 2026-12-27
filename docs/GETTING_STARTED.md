@@ -6,7 +6,7 @@ This walkthrough installs the stack on a Mac, rehearses a failure in an isolated
 
 ## 1. Install the stack
 
-Use the [Frostbolt 0.5.0 release](https://github.com/pastashrimps/frostbolt/releases/tag/v0.5.0). Choose **[frostbolt-0.5.0.zip](https://github.com/pastashrimps/frostbolt/releases/download/v0.5.0/frostbolt-0.5.0.zip)** and compare its SHA-256 checksum with the one in the release notes. The automatically generated source archives have different checksums. If you use Git, select the `v0.5.0` tag.
+Use the [Frostbolt 0.6.0 release](https://github.com/pastashrimps/frostbolt/releases/tag/v0.6.0). Choose **[frostbolt-0.6.0.zip](https://github.com/pastashrimps/frostbolt/releases/download/v0.6.0/frostbolt-0.6.0.zip)** and compare its SHA-256 checksum with the one in the release notes. The automatically generated source archives have different checksums. If you use Git, select the `v0.6.0` tag.
 
 For guided setup, open the extracted folder in Codex and use the [setup prompt](../README.md#give-this-prompt-to-your-agent). The manual steps below cover the same installation. Choose one path. Running setup twice will stop at the existing destinations.
 
@@ -28,6 +28,8 @@ python3 -IB install.py
 ```
 
 Expect a verified file count, destination paths and `Preview only`. If any destination exists, inspect the current setup and stop. Never delete an existing kit to make this command pass. For a separate trial use a disposable macOS account.
+
+**Already using 0.5?** The installer only creates a fresh installation. Finish or reconcile any active assignment first. Preserve your old kit, database, evidence and sidecar files. In 0.6, `projects.sqlite3` is read-only history. New work uses `supervised-v6.sqlite3`. Start with fresh approval and recheck project activation. [Review the separation and rollback rules](../frostbolt/README.md#data-separation-and-rollback) before switching.
 
 ### Try the demo before installing
 
@@ -58,11 +60,12 @@ kit="$HOME/.codex/iceblock"
 python3 -IB -m venv "$kit/.venv"
 "$kit/.venv/bin/python" -Im pip install --only-binary=:all: --require-hashes -r "$kit/requirements.txt"
 "$kit/.venv/bin/python" -Im pip check
+frostbolt --version
 frostbolt --help
 iceblock --help
 ```
 
-Look for `No broken requirements found` and help for both commands. A successful install grants no project approvals.
+Look for `No broken requirements found`, `Frostbolt 0.6.0` and help for both commands. A successful install grants no project approvals.
 
 ## 2. Run a disposable QA loop
 
@@ -144,6 +147,10 @@ The reviewer runs `iceblock review "$PWD" --feature feature-id --json` only for 
 4. **Repair only when authorized.** For an approved change with a confirmed violation, request one scoped repair and a fresh independent retest. A QA-only task has no approved build plan. Start a proposal before editing. A new requirement needs a revised plan.
 
 If delegation is unavailable, stop and report the gap. A test runner cannot act as an independent human reviewer. No QA result authorizes shipping.
+
+### Continue in a new chat
+
+Ask “Prepare a continuation for a fresh chat.” Wait for the current assignment to finish. When the coordinator offers **Continue in another chat**, copy the prompt into a new chat in the same checkout on this Mac. Confirm the goal and outstanding decision. If the task advanced, request a new prompt. A handoff alone grants no edit or release permission. [Read the eligibility rules](../skills/frostbolt/references/continuation.md).
 
 ## Troubleshooting
 
