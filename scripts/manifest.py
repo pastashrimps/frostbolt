@@ -21,10 +21,23 @@ TOP = {
 FOLDERS = {".github", "docs", "examples", "frostbolt", "iceblock", "scripts", "skills", "tests"}
 FORMATS = {".py", ".md", ".mmd", ".json", ".txt", ".swift", ".cjs", ".yaml"}
 EXECUTABLES = {"frostbolt/bin/frostbolt", "iceblock/bin/iceblock", "iceblock/verify-kit"}
+# Only the panel and the synthetic library demo need web source formats.
+WEB_SOURCES = {
+    "hermes/src/plugin.jsx",
+    "hermes/src/style.css",
+    "hermes/guide/practice-library/index.html",
+    "hermes/guide/practice-library/styles.css",
+    *(f"hermes/guide/practice-library/src/{name}.js" for name in ("app", "books", "library", "render")),
+}
 # Artwork stays in the documentation. Only these paths, dimensions and byte budgets are allowed.
 ARTWORK = {
     "docs/images/frostbolt.png": (1536, 512, 190_000),
     "docs/images/quoted-comma.png": (1440, 504, 30_000),
+    "docs/images/hermes/run-map.png": (1220, 900, 150_000),
+    "docs/images/hermes/start.png": (1000, 1020, 95_000),
+    "docs/images/hermes/steer.png": (420, 797, 65_000),
+    "docs/images/hermes/evidence.png": (760, 803, 110_000),
+    "docs/images/hermes/proofs.png": (732, 684, 75_000),
 }
 
 
@@ -58,9 +71,10 @@ def listed_sources():
         if name == MANIFEST.name:
             continue
         path = PurePosixPath(name)
-        role = name in TOP or (
-            path.parts[0] in FOLDERS
-            and (path.suffix in FORMATS or name in EXECUTABLES or name in ARTWORK)
+        role = (
+            name in TOP or name in WEB_SOURCES or name in EXECUTABLES or name in ARTWORK
+            or (path.parts[0] in FOLDERS and path.suffix in FORMATS)
+            or (path.parts[0] == "hermes" and path.suffix in {".py", ".cjs", ".yaml", ".json", ".md", ".txt"})
         )
         expected_mode = "100755" if name in EXECUTABLES else "100644"
         if (
@@ -80,7 +94,7 @@ def listed_sources():
         else:
             contents.decode("utf-8")
         result[name] = sha256(contents).hexdigest()
-    if not (TOP | EXECUTABLES | ARTWORK.keys()) <= result.keys():
+    if not (TOP | EXECUTABLES | WEB_SOURCES | ARTWORK.keys()) <= result.keys():
         raise SystemExit("Stage the complete source tree first.")
     return "".join(f"{result[name]}  {name}\n" for name in sorted(result))
 

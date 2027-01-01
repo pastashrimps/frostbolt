@@ -1,0 +1,8 @@
+name: frostbolt
+label: Frostbolt
+version: 1.6.8
+description: "Start a private project in one chat. Steer workers and inspect Iceblock examples, property tests, proof assumptions and correction evidence."
+kind: standalone
+requires_hermes: '>=1.1.2'
+provides_tools: [frostbolt_brief]
+provides_hooks: [pre_llm_call, subagent_start, pre_tool_call, on_steer_drained, post_compaction, on_session_end]

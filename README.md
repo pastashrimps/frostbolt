@@ -1,8 +1,13 @@
 ![Frostbolt](docs/images/frostbolt.png)
 
-**[Frostbolt 0.6.0](https://github.com/pastashrimps/frostbolt/releases/tag/v0.6.0)** · [Download ZIP](https://github.com/pastashrimps/frostbolt/releases/download/v0.6.0/frostbolt-0.6.0.zip) · [Getting started](docs/GETTING_STARTED.md) · [Follow a handoff](https://frostbolt-supervised.ripplingberry64.chatgpt.site/#home/handoffs) · [Documentation](docs/)
+**Frostbolt gives you a second opinion before the first edit and a fresh review after the last one.** Describe a change in one chat. A planner proposes the work, a builder implements it, and an independent reviewer shows what passed, what failed and what’s still unknown. You decide what ships.
 
-**Frostbolt gives you a second opinion before the first edit and a fresh review after the last one.** Describe one change in Codex. You approve the plan, a builder implements it, and an independent reviewer shows what passed, what failed and what’s still unknown. You decide what ships.
+| Choose your host | Download | Start here |
+| --- | --- | --- |
+| **Hermes Desktop** · Apple Silicon Mac | [Plugin 1.6.8](https://github.com/pastashrimps/frostbolt/releases/tag/hermes-v1.6.8) · [ZIP](https://github.com/pastashrimps/frostbolt/releases/download/hermes-v1.6.8/frostbolt-hermes-1.6.8.zip) | [Install and see the panel](hermes/) · [One-chat walkthrough](hermes/GUIDE.md) |
+| **Codex** · local skills and CLI | [Frostbolt 0.6.0](https://github.com/pastashrimps/frostbolt/releases/tag/v0.6.0) · [ZIP](https://github.com/pastashrimps/frostbolt/releases/download/v0.6.0/frostbolt-0.6.0.zip) | [Getting started](docs/GETTING_STARTED.md) · [Follow a handoff](https://frostbolt-supervised.ripplingberry64.chatgpt.site/#home/handoffs) · [Documentation](docs/) |
+
+**Using Hermes?** The [standalone plugin](hermes/) includes the 0.6.0 engine, Iceblock and six role guides. You can watch handoffs, steer a worker and check the evidence in the Desktop panel. Use the plugin ZIP for Hermes. The installation prompt below is for Codex.
 
 ## Why one fresh agent at a time?
 

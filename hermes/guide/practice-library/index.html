@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>Field Notes · Reading list</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/books.js"></script>
+  <script defer src="src/library.js"></script>
+  <script defer src="src/render.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Field Notes</div>
+      <span class="demo">Practice library</span>
+    </header>
+    <section aria-labelledby="title">
+      <p id="summary" aria-live="polite"></p>
+      <h1 id="title">Reading list</h1>
+      <form>
+        <label for="book">Book title</label>
+        <div class="entry">
+          <input required maxlength="140" type="text" id="book" autocomplete="off" placeholder="What would you like to read?">
+          <button type="submit"><span aria-hidden="true">＋</span> Add book</button>
+        </div>
+        <p id="message" role="status"></p>
+      </form>
+      <div class="filters" role="group" aria-label="Filter books">
+        <button type="button" data-view="all" aria-pressed="true">All</button>
+        <button type="button" data-view="reading" aria-pressed="false">Reading</button>
+        <button type="button" data-view="finished" aria-pressed="false">Finished</button>
+      </div>
+      <ul aria-label="Books" id="list"></ul>
+      <p id="empty" hidden>No books in this view yet.</p>
+    </section>
+    <footer>Offline example · Refresh to restore the original sample.</footer>
+  </main>
+</body>
+</html>
