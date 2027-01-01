@@ -1,6 +1,8 @@
 # Frostbolt field guide
 
-If this is your first visit, [install the stack](GETTING_STARTED.md#1-install-the-stack) or [try the CSV exercise](GETTING_STARTED.md#try-the-demo-before-installing). The exercise runs locally with simulated assignments.
+For **Hermes Desktop**, use the [plugin installer and screenshots](../hermes/), [one-chat guide](../hermes/GUIDE.md) and [compatibility notes](../hermes/Compatibility.md).
+
+For **Codex**, [install the stack](GETTING_STARTED.md#1-install-the-stack) or [try the CSV exercise](GETTING_STARTED.md#try-the-demo-before-installing). The exercise runs locally with simulated assignments.
 
 ## Use it on a project
 

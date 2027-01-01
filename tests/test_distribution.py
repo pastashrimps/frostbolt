@@ -93,6 +93,8 @@ class Distribution(unittest.TestCase):
         self.assertFalse((self.kit / "frostbolt/projects.sqlite3").exists())
         self.assertFalse((self.kit / "frostbolt/supervised-v6.sqlite3").exists())
         self.assertFalse((self.kit / "docs/images").exists())
+        self.assertFalse((self.kit / "hermes").exists())
+        self.assertFalse((self.home / ".hermes").exists())
         conflicts = self.installer("--apply", src=source, status=1)
         expected = {self.kit / p for p in install.PARTS}
         expected.update(self.commands / c for c in install.COMMANDS)

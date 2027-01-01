@@ -20,7 +20,8 @@ For a single request, follow [CLI parsing](frostbolt/lib/cli.py) → [one transa
 | Fresh chats and host errors | [continuity](frostbolt/lib/continuity.py), [incidents](frostbolt/lib/incidents.py) | [Continuation](frostbolt/tests/test_continuity.py) |
 | Scope, file changes and test evidence | [contract](frostbolt/lib/contract.py), [inventory](frostbolt/lib/inventory.py), [observations](frostbolt/lib/observations.py), [quality](frostbolt/lib/quality.py) | [Boundaries](frostbolt/tests/test_boundaries.py) |
 | Independent QA | [receipt checks](frostbolt/lib/evidence.py), [Iceblock](iceblock/README.md) | [Integration](frostbolt/tests/test_iceblock.py) |
-| Installation and skill discovery | [installer](install.py), [six guides](skills/README.md) | [Distribution](tests/test_distribution.py) |
+| Codex installation and skill discovery | [installer](install.py), [six guides](skills/README.md) | [Distribution](tests/test_distribution.py) |
+| Hermes plugin and Desktop panel | [workflow](hermes/frostbolt/workflow.py), [panel](hermes/src/plugin.jsx), [release build](hermes/build.py) | [Package and host checks](hermes/BUILD.md) |
 
 For an example, run `python3 -IB frostbolt/tests/test_continuity.py` from the repository root. See the [workflow](docs/WORKFLOW.md) for the owner decisions each transition must preserve.
 
